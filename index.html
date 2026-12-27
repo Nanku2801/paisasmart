@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10251d">
+<meta name="description" content="PaisaSmart - Apni income, expenses aur savings ka simple hisaab rakhein.">
+<link rel="manifest" href="manifest.json">
+<title>PaisaSmart – Smart Money Tracker</title>
+<style>
+:root{--bg:#f3f6f3;--card:#fff;--ink:#17251e;--muted:#718078;--green:#16734a;--dark:#10251d;--line:#e5ece7;--red:#c34d4d;--gold:#d99b27}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--dark);color:#fff;padding:22px max(18px,calc((100% - 1080px)/2)) 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:22px;font-weight:850;letter-spacing:-.5px}.brand span{color:#79d6a6}.tag{font-size:12px;color:#c6d7cd;border:1px solid #496357;padding:6px 10px;border-radius:30px}
+header p{margin:18px 0 0;color:#d2e0d7;font-size:14px}.wrap{max-width:1080px;margin:-1px auto 40px;padding:0 18px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;transform:translateY(-1px)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 5px 18px #16352208}.stat small{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:clamp(20px,4vw,27px);margin-top:8px;letter-spacing:-.5px}.stat.income strong{color:var(--green)}.stat.expense strong{color:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 5px 18px #16352208}
+h2{font-size:17px;margin:0 0 16px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}input,select{width:100%;border:1px solid #dce6df;border-radius:11px;padding:12px;background:#fff;color:var(--ink);font:inherit;outline:none}input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #16734a15}
+.field.full{grid-column:1/-1}.btn{border:0;border-radius:11px;padding:12px 16px;background:var(--green);color:#fff;font-weight:750;font-size:14px;cursor:pointer}.btn:hover{filter:brightness(.95)}.btn.secondary{background:#eaf3ed;color:var(--green)}.btn.danger{background:#fff0f0;color:var(--red)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.budgetline{height:10px;background:#edf2ee;border-radius:20px;overflow:hidden;margin:12px 0 8px}.budgetline div{height:100%;background:var(--green);width:0%;transition:width .2s}.muted{color:var(--muted);font-size:12px}.goalrow{display:flex;justify-content:space-between;gap:10px;align-items:center}.goalrow strong{font-size:14px}
+.list{margin-top:8px}.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.itemname{font-weight:650;font-size:14px}.itemmeta{font-size:11px;color:var(--muted);margin-top:3px}.amount{font-weight:800;white-space:nowrap}.amount.plus{color:var(--green)}.amount.minus{color:var(--red)}.delete{border:0;background:transparent;color:#9aa69e;font-size:18px;cursor:pointer;padding:4px 7px}.empty{color:var(--muted);font-size:13px;padding:18px 0;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:680px){.summary{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.grid{grid-template-columns:1fr}.panel{padding:16px}.tag{font-size:10px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">₹ Paisa<span>Smart</span></div><div class="tag">YOUR MONEY, YOUR CONTROL</div></div><p>Paise ka hisaab rakho. Behtar saving karo. 💚</p></header>
+<main class="wrap">
+<section class="summary">
+ <div class="stat income"><small>Total Income</small><strong id="incomeTotal">₹0</strong></div>
+ <div class="stat expense"><small>Total Expense</small><strong id="expenseTotal">₹0</strong></div>
+ <div class="stat"><small>Available Balance</small><strong id="balanceTotal">₹0</strong></div>
+</section>
+<section class="grid">
+ <div class="panel">
+  <h2>➕ Transaction add karo</h2>
+  <form id="txForm">
+   <div class="formgrid">
+    <div class="field full"><label for="title">Kis cheez ka transaction?</label><input id="title" placeholder="Jaise: Salary, Grocery, Recharge" maxlength="50" required></div>
+    <div class="field"><label for="amount">Amount (₹)</label><input id="amount" type="number" min="1" step="0.01" placeholder="500" required></div>
+    <div class="field"><label for="type">Type</label><select id="type"><option value="expense">Expense / Kharch</option><option value="income">Income / Aamdani</option></select></div>
+    <div class="field"><label for="category">Category</label><select id="category"><option>Food</option><option>Travel</option><option>Bills</option><option>Shopping</option><option>Health</option><option>Salary</option><option>Business</option><option>Other</option></select></div>
+    <div class="field"><label for="date">Date</label><input id="date" type="date" required></div>
+   </div>
+   <div class="actions"><button class="btn" type="submit">Save transaction</button><button class="btn secondary" type="reset">Clear</button></div>
+  </form>
+ </div>
+ <div class="panel">
+  <h2>🎯 Monthly budget</h2>
+  <label for="budget">Is mahine ka budget (₹)</label><input id="budget" type="number" min="0" step="1" placeholder="Jaise: 10000">
+  <div class="budgetline"><div id="budgetBar"></div></div>
+  <div class="goalrow"><span class="muted" id="budgetSpent">₹0 spent</span><strong id="budgetPercent">0%</strong></div>
+  <p class="muted" id="budgetNote">Budget set karke apne kharch par nazar rakho.</p>
+  <div class="actions"><button class="btn secondary" id="saveBudget">Save budget</button></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+  <h2>🌱 Saving goal</h2>
+  <label for="goal">Kis liye saving karni hai?</label><input id="goal" placeholder="Jaise: New phone">
+  <div style="height:10px"></div>
+  <label for="goalAmount">Goal amount (₹)</label><input id="goalAmount" type="number" min="1" placeholder="20000">
+  <div class="actions"><button class="btn secondary" id="saveGoal">Save goal</button></div>
+  <p class="muted" id="goalStatus">Abhi koi saving goal set nahi hai.</p>
+ </div>
+</section>
+<section class="panel" style="margin-top:16px">
+ <div class="goalrow"><h2 style="margin:0">📒 Recent transactions</h2><button class="btn danger" id="clearAll" type="button">Delete all</button></div>
+ <div class="list" id="transactions"><div class="empty">Abhi koi transaction nahi. Pehla transaction add karo!</div></div>
+</section>
+<footer> PAI S A S M A R T · Data isi device ke browser mein save hota hai. Financial decisions apni samajh se lein.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n||0);
+const today=new Date(); $('date').value=today.toISOString().slice(0,10);
+let tx=JSON.parse(localStorage.getItem('ps_tx')||'[]');
+let budget=Number(localStorage.getItem('ps_budget')||0);
+let goal=JSON.parse(localStorage.getItem('ps_goal')||'null');
+function persist(){localStorage.setItem('ps_tx',JSON.stringify(tx));render()}
+function render(){
+ const income=tx.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+ const expense=tx.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+ $('incomeTotal').textContent=money(income);$('expenseTotal').textContent=money(expense);$('balanceTotal').textContent=money(income-expense);
+ const month=today.toISOString().slice(0,7);
+ const spent=tx.filter(t=>t.type==='expense'&&t.date.slice(0,7)===month).reduce((s,t)=>s+t.amount,0);
+ const pct=budget?Math.min(100,spent/budget*100):0;
+ $('budget').value=budget||'';$('budgetSpent').textContent=money(spent)+' spent';$('budgetPercent').textContent=budget?Math.round(spent/budget*100)+'%':'0%';$('budgetBar').style.width=pct+'%';
+ $('budgetBar').style.background=spent>budget&&budget?'#c34d4d':'#16734a';
+ $('budgetNote').textContent=budget?(spent>budget?'Budget se '+money(spent-budget)+' zyada kharch ho gaya.':'Budget mein '+money(budget-spent)+' bacha hai.'):'Budget set karke apne kharch par nazar rakho.';
+ $('goal').value=goal?.name||'';$('goalAmount').value=goal?.amount||'';
+ $('goalStatus').textContent=goal?`Target: ${money(goal.amount)} · Goal ko poora karne ke liye regular saving karein.`:'Abhi koi saving goal set nahi hai.';
+ const sorted=[...tx].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ $('transactions').innerHTML=sorted.length?sorted.map(t=>`<div class="item"><div><div class="itemname">${escapeHtml(t.title)} <span class="muted">· ${escapeHtml(t.category)}</span></div><div class="itemmeta">${t.date}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="amount ${t.type==='income'?'plus':'minus'}">${t.type==='income'?'+':'−'}${money(t.amount)}</span><button class="delete" aria-label="Delete transaction" data-id="${t.id}">×</button></div></div>`).join(''):'<div class="empty">Abhi koi transaction nahi. Pehla transaction add karo!</div>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('txForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0)return alert('Sahi amount enter karo.');tx.push({id:Date.now(),title:$('title').value.trim(),amount,type:$('type').value,category:$('category').value,date:$('date').value});persist();e.target.reset();$('date').value=today.toISOString().slice(0,10)});
+$('transactions').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;if(confirm('Is transaction ko delete karein?')){tx=tx.filter(t=>t.id!==Number(b.dataset.id));persist()}});
+$('saveBudget').onclick=()=>{budget=Math.max(0,Number($('budget').value)||0);localStorage.setItem('ps_budget',String(budget));render()};
+$('saveGoal').onclick=()=>{const name=$('goal').value.trim(),amount=Number($('goalAmount').value);if(!name||amount<=0)return alert('Goal ka naam aur sahi amount bharein.');goal={name,amount};localStorage.setItem('ps_goal',JSON.stringify(goal));render()};
+$('clearAll').onclick=()=>{if(confirm('Saare transactions delete ho jayenge. Kya aap sure hain?')){tx=[];persist()}};
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>

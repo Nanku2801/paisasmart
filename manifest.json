@@ -1,0 +1,9 @@
+{
+  "name": "PaisaSmart - Smart Money Tracker",
+  "short_name": "PaisaSmart",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f3",
+  "theme_color": "#10251d",
+  "description": "Income, expenses, budget aur savings tracker"
+}
